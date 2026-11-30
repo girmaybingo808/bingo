@@ -49,7 +49,7 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
   <input type="text" id="uIn" placeholder="ስምዎን ያስገቡ">
   <input type="password" id="pIn" placeholder="የይለፍ ቃል (Password)">
   <button id="authBtn" style="background:#27ae60;width:94%" onclick="handleAuth()">ይግቡ (Login)</button>
-  <p style="font-size:14px"><span id="swTxt">አዲስ ተጫዋች ነዎት?</span> <a href="#" onclick="toggleAuth()" id="swLnk">እዚህ ይመዝገቡ</a></p>
+  <p style="font-size:14px"><span id="swTxt">አዲስ ተጫዋች ነዎት?</span> <a href="#" onclick="toggleAuth();return false;" id="swLnk">እዚህ ይመዝገቡ</a></p>
 </div>
 
 <div class="top-bar" id="userBar" style="display:none">
@@ -78,7 +78,7 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 
 <script>
 if(window.Telegram && window.Telegram.WebApp){window.Telegram.WebApp.expand();}
-let isReg=false, sel=[], over=false, lastRound=-1, lastIdx=-1, soundOn=true, ctx=null, loopTimer=null;
+let isReg=false, sel=new Array(), over=false, lastRound=-1, lastIdx=-1, soundOn=true, ctx=null, loopTimer=null;
 
 function setColor(c){document.documentElement.style.setProperty('--theme',c);}
 function unlockAudio(){
@@ -158,14 +158,14 @@ function logout(){if(loopTimer)clearInterval(loopTimer);location.reload();}
 function getCard(id){
   let s=id*9973+12345;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
-  const R=[1,16,31,46,61];let cols=[];
-  for(let c=0;c<5;c++){let a=[];while(a.length<5){let n=Math.floor(r()*15)+R[c];if(!a.includes(n))a.push(n);}cols.push(a);}
+  const R=new Array(1,16,31,46,61);let cols=new Array();
+  for(let c=0;c<5;c++){let a=new Array();while(a.length<5){let n=Math.floor(r()*15)+R[c];if(!a.includes(n))a.push(n);}cols.push(a);}
   return cols;
 }
 function getRoundDeck(round){
   let s=round*7919+54321;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
-  let deck=[];for(let i=1;i<=75;i++)deck.push(i);
+  let deck=new Array();for(let i=1;i<=75;i++)deck.push(i);
   for(let i=74;i>0;i--){let j=Math.floor(r()*(i+1));let t=deck[i];deck[i]=deck[j];deck[j]=t;}
   return deck;
 }
@@ -204,6 +204,5 @@ function tickClock(){
   const elapsed=nowSec%CYCLE;
 
   if(round!==lastRound){
-    lastRound=round;lastIdx=-1;over=false;sel=[];
-    document.getElementById("selCount").innerText="0 / 8";
+    lastRound=round;lastIdx=-1;over=false;sel=new Array();
   
