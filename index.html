@@ -33,7 +33,6 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 </head>
 <body>
 <h2>🎱 ሀበሻ ቢንጎ <span class="live-badge">● 24/7 LIVE</span></h2>
-
 <div class="color-bar">
   <span>🎨 ቀለም፦</span>
   <button class="c-dot" style="background:#2c3e50" onclick="setColor('#2c3e50')"></button>
@@ -43,19 +42,16 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
   <button class="c-dot" style="background:#c0392b" onclick="setColor('#c0392b')"></button>
   <button id="sndBtn" style="background:#27ae60;padding:4px 8px;font-size:12px" onclick="toggleSound()">🔊 ድምፅ ክፍት</button>
 </div>
-
 <div class="box" id="authBox">
   <h3>🔐 ወደ ጨዋታው ይግቡ</h3>
   <input type="text" id="uIn" placeholder="ስምዎን ያስገቡ (ለምሳሌ GG)">
   <button style="background:#27ae60;width:94%;font-size:16px;padding:12px" onclick="enterGame()">🚀 ጨዋታ ጀምር (Play Now)</button>
 </div>
-
 <div class="top-bar" id="userBar" style="display:none">
   <span>👤 <span id="dUser"></span></span>
   <span>💰 100 ብር</span>
   <button style="background:#e74c3c;padding:5px 8px;margin:0" onclick="logout()">ውጣ</button>
 </div>
-
 <div class="box" id="lobbyBox" style="display:none">
   <div class="timer-badge">⏳ ካርቴላ መምረጫ፦ <span id="lobbySec">38</span>s</div>
   <div><b>ካርቴላ ይምረጡ (1 - 808)፦</b></div>
@@ -65,7 +61,6 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
   <div class="cartela-picker" id="pickerGrid"></div>
   <div style="margin-top:8px;font-weight:bold;color:#27ae60">የተመረጡ ካርቴላዎች፦ <span id="selCount">0 / 8</span></div>
 </div>
-
 <div class="box" id="gameBox" style="display:none">
   <div style="font-size:14px;font-weight:bold;color:#555">ዙር #<span id="roundId">1</span> | የተጠሩ፦ <span id="callCount" style="color:#e74c3c">0 / 75</span></div>
   <div id="num">--</div>
@@ -74,11 +69,9 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 </div>
 <div id="boards"></div>
 <audio id="ttsAudio" preload="auto"></audio>
-
 <script>
 if(window.Telegram && window.Telegram.WebApp){window.Telegram.WebApp.expand();}
 let sel=new Array(), over=false, lastRound=-1, lastIdx=-1, soundOn=true, ctx=null, loopTimer=null;
-
 function setColor(c){document.documentElement.style.setProperty('--theme',c);}
 function unlockAudio(){
   try{
@@ -125,7 +118,6 @@ function speak(t){
     });
   }catch(e){}
 }
-
 function enterGame(){
   unlockAudio();
   let u=document.getElementById("uIn").value.trim()||"ተጫዋች";
@@ -136,7 +128,6 @@ function enterGame(){
   startGlobalClock();
 }
 function logout(){if(loopTimer)clearInterval(loopTimer);location.reload();}
-
 function getCard(id){
   let s=id*9973+12345;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
@@ -151,7 +142,6 @@ function getRoundDeck(round){
   for(let i=74;i>0;i--){let j=Math.floor(r()*(i+1));let t=deck.at(i);deck.splice(i,1,deck.at(j));deck.splice(j,1,t);}
   return deck;
 }
-
 function initPicker(){
   const g=document.getElementById("pickerGrid");g.innerHTML="";
   for(let i=1;i<=808;i++){
@@ -176,24 +166,18 @@ function quickSel(){
   if(n>=1&&n<=808){if(!sel.includes(n))toggleSel(n);document.getElementById("cb-"+n).scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("qNum").value="";}
   else{document.getElementById("lobMsg").innerText="⚠️ ከ 1 እስከ 808 ያለውን ቁጥር ያስገቡ!";}
 }
-
-function startGlobalClock(){
-  tickClock();
-  loopTimer=setInterval(tickClock,1000);
-}
+function startGlobalClock(){tickClock();loopTimer=setInterval(tickClock,1000);}
 function tickClock(){
   const nowSec=Math.floor(Date.now()/1000);
   const CYCLE=240;
   const round=Math.floor(nowSec/CYCLE);
   const elapsed=nowSec%CYCLE;
-
   if(round!==lastRound){
     lastRound=round;lastIdx=-1;over=false;sel=new Array();
     document.getElementById("selCount").innerText="0 / 8";
     document.querySelectorAll(".c-btn").forEach(function(b){b.classList.remove("c-selected");});
     document.getElementById("boards").innerHTML="";
   }
-
   if(elapsed<38){
     let rem=38-elapsed;
     document.getElementById("lobbyBox").style.display="block";
@@ -205,4 +189,6 @@ function tickClock(){
     document.getElementById("gameBox").style.display="block";
     document.getElementById("roundId").innerText=(round%1000);
     if(lastIdx===-1) buildGameBoards();
+    let idx=Math.min(74,Math.floor((elapsed-38)/2.6));
+    let deck=getRoundDeck(round);
   
