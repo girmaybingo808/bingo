@@ -72,6 +72,7 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 <script>
 if(window.Telegram && window.Telegram.WebApp){window.Telegram.WebApp.expand();}
 let sel=new Array(), over=false, lastRound=-1, lastIdx=-1, soundOn=true, ctx=null, loopTimer=null;
+function nth(arr,i){return arr.slice(i,i+1).pop();}
 function setColor(c){document.documentElement.style.setProperty('--theme',c);}
 function unlockAudio(){
   try{
@@ -132,14 +133,14 @@ function getCard(id){
   let s=id*9973+12345;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
   const R=new Array(1,16,31,46,61);let cols=new Array();
-  for(let c=0;c<5;c++){let a=new Array();while(a.length<5){let n=Math.floor(r()*15)+R.at(c);if(!a.includes(n))a.push(n);}cols.push(a);}
+  for(let c=0;c<5;c++){let a=new Array();while(a.length<5){let n=Math.floor(r()*15)+nth(R,c);if(!a.includes(n))a.push(n);}cols.push(a);}
   return cols;
 }
 function getRoundDeck(round){
   let s=round*7919+54321;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
   let deck=new Array();for(let i=1;i<=75;i++)deck.push(i);
-  for(let i=74;i>0;i--){let j=Math.floor(r()*(i+1));let t=deck.at(i);deck.splice(i,1,deck.at(j));deck.splice(j,1,t);}
+  for(let i=74;i>0;i--){let j=Math.floor(r()*(i+1));let t=nth(deck,i);deck.splice(i,1,nth(deck,j));deck.splice(j,1,t);}
   return deck;
 }
 function initPicker(){
@@ -189,6 +190,4 @@ function tickClock(){
     document.getElementById("gameBox").style.display="block";
     document.getElementById("roundId").innerText=(round%1000);
     if(lastIdx===-1) buildGameBoards();
-    let idx=Math.min(74,Math.floor((elapsed-38)/2.6));
-    let deck=getRoundDeck(round);
   
