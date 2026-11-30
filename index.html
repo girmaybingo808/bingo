@@ -46,7 +46,6 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 
 <div class="box" id="authBox">
   <h3>🔐 ወደ ጨዋታው ይግቡ</h3>
-  <div id="authMsg" style="color:#e74c3c;font-weight:bold;font-size:14px;margin:4px 0"></div>
   <input type="text" id="uIn" placeholder="ስምዎን ያስገቡ (ለምሳሌ GG)">
   <button style="background:#27ae60;width:94%;font-size:16px;padding:12px" onclick="enterGame()">🚀 ጨዋታ ጀምር (Play Now)</button>
 </div>
@@ -78,7 +77,7 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 
 <script>
 if(window.Telegram && window.Telegram.WebApp){window.Telegram.WebApp.expand();}
-let sel=[], over=false, lastRound=-1, lastIdx=-1, soundOn=true, ctx=null, loopTimer=null;
+let sel=new Array(), over=false, lastRound=-1, lastIdx=-1, soundOn=true, ctx=null, loopTimer=null;
 
 function setColor(c){document.documentElement.style.setProperty('--theme',c);}
 function unlockAudio(){
@@ -88,7 +87,7 @@ function unlockAudio(){
     let o=ctx.createOscillator(),g=ctx.createGain();
     g.gain.value=0.001;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.01);
     let a=document.getElementById("ttsAudio");
-    if(a){a.src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";a.play().catch(()=>{});}
+    if(a){a.src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";a.play().catch(function(){});}
   }catch(e){}
 }
 function toggleSound(){
@@ -97,12 +96,12 @@ function toggleSound(){
   b.innerText=soundOn?"🔊 ድምፅ ክፍት":"🔇 ድምፅ ዝግ";
   b.style.background=soundOn?"#27ae60":"#7f8c8d";
 }
-function playTone(freq,dur,type="sine"){
+function playTone(freq,dur,type){
   if(!soundOn)return;
   try{
     unlockAudio();
     let o=ctx.createOscillator(),g=ctx.createGain();
-    o.type=type;o.frequency.value=freq;
+    o.type=type||"sine";o.frequency.value=freq;
     o.connect(g);g.connect(ctx.destination);
     o.start();
     g.gain.setValueAtTime(0.4,ctx.currentTime);
@@ -113,11 +112,11 @@ function playTone(freq,dur,type="sine"){
 function speak(t){
   if(!soundOn)return;
   playTone(880,0.14,"triangle");
-  setTimeout(()=>playTone(1150,0.12,"sine"),110);
+  setTimeout(function(){playTone(1150,0.12,"sine");},110);
   try{
     let a=document.getElementById("ttsAudio");
     a.src="https://google.com"+encodeURIComponent(t);
-    a.play().catch(()=>{
+    a.play().catch(function(){
       if('speechSynthesis' in window){
         window.speechSynthesis.cancel();
         let m=new SpeechSynthesisUtterance(t);m.lang='en-US';
@@ -141,15 +140,15 @@ function logout(){if(loopTimer)clearInterval(loopTimer);location.reload();}
 function getCard(id){
   let s=id*9973+12345;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
-  const R=new Array(1,16,31,46,61);let cols=[];
-  for(let c=0;c<5;c++){let a=[];while(a.length<5){let n=Math.floor(r()*15)+R[c];if(!a.includes(n))a.push(n);}cols.push(a);}
+  const R=new Array(1,16,31,46,61);let cols=new Array();
+  for(let c=0;c<5;c++){let a=new Array();while(a.length<5){let n=Math.floor(r()*15)+R.at(c);if(!a.includes(n))a.push(n);}cols.push(a);}
   return cols;
 }
 function getRoundDeck(round){
   let s=round*7919+54321;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
-  let deck=[];for(let i=1;i<=75;i++)deck.push(i);
-  for(let i=74;i>0;i--){let j=Math.floor(r()*(i+1));let t=deck[i];deck[i]=deck[j];deck[j]=t;}
+  let deck=new Array();for(let i=1;i<=75;i++)deck.push(i);
+  for(let i=74;i>0;i--){let j=Math.floor(r()*(i+1));let t=deck.at(i);deck.splice(i,1,deck.at(j));deck.splice(j,1,t);}
   return deck;
 }
 
@@ -157,14 +156,15 @@ function initPicker(){
   const g=document.getElementById("pickerGrid");g.innerHTML="";
   for(let i=1;i<=808;i++){
     let b=document.createElement("button");b.className="c-btn";b.id="cb-"+i;b.innerText=i;
-    b.onclick=()=>toggleSel(i);g.appendChild(b);
+    b.onclick=(function(num){return function(){toggleSel(num);};})(i);
+    g.appendChild(b);
   }
 }
 function toggleSel(i){
   unlockAudio();
   document.getElementById("lobMsg").innerText="";
   const b=document.getElementById("cb-"+i);if(!b)return;
-  if(sel.includes(i)){sel=sel.filter(x=>x!==i);b.classList.remove("c-selected");}
+  if(sel.includes(i)){sel=sel.filter(function(x){return x!==i;});b.classList.remove("c-selected");}
   else{
     if(sel.length>=8){document.getElementById("lobMsg").innerText="⚠️ ከ 8 ካርቴላዎች በላይ መምረጥ አይችሉም!";return;}
     sel.push(i);b.classList.add("c-selected");
@@ -188,9 +188,9 @@ function tickClock(){
   const elapsed=nowSec%CYCLE;
 
   if(round!==lastRound){
-    lastRound=round;lastIdx=-1;over=false;sel=[];
+    lastRound=round;lastIdx=-1;over=false;sel=new Array();
     document.getElementById("selCount").innerText="0 / 8";
-    document.querySelectorAll(".c-btn").forEach(b=>b.classList.remove("c-selected"));
+    document.querySelectorAll(".c-btn").forEach(function(b){b.classList.remove("c-selected");});
     document.getElementById("boards").innerHTML="";
   }
 
@@ -199,13 +199,10 @@ function tickClock(){
     document.getElementById("lobbyBox").style.display="block";
     document.getElementById("gameBox").style.display="none";
     document.getElementById("lobbySec").innerText=rem;
-    if(rem<=5) playTone(650,0.08);
+    if(rem<=5) playTone(650,0.08,"sine");
   }else{
     document.getElementById("lobbyBox").style.display="none";
     document.getElementById("gameBox").style.display="block";
     document.getElementById("roundId").innerText=(round%1000);
     if(lastIdx===-1) buildGameBoards();
-    let idx=Math.min(74,Math.floor((elapsed-38)/2.6));
-    let deck=getRoundDeck(round);
-    while(lastIdx<idx && !over){
   
