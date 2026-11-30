@@ -45,17 +45,15 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 </div>
 
 <div class="box" id="authBox">
-  <h3 id="authTitle">🔐 ወደ ጨዋታው ይግቡ (Login)</h3>
+  <h3>🔐 ወደ ጨዋታው ይግቡ</h3>
   <div id="authMsg" style="color:#e74c3c;font-weight:bold;font-size:14px;margin:4px 0"></div>
-  <input type="text" id="uIn" placeholder="ስምዎን ያስገቡ">
-  <input type="password" id="pIn" placeholder="የይለፍ ቃል (Password)">
-  <button id="authBtn" style="background:#27ae60;width:94%" onclick="handleAuth()">ይግቡ (Login)</button>
-  <p style="font-size:14px"><span id="swTxt">አዲስ ተጫዋች ነዎት?</span> <span onclick="toggleAuth()" id="swLnk" style="color:#2980b9;text-decoration:underline;cursor:pointer;font-weight:bold">እዚህ ይመዝገቡ</span></p>
+  <input type="text" id="uIn" placeholder="ስምዎን ያስገቡ (ለምሳሌ GG)">
+  <button style="background:#27ae60;width:94%;font-size:16px;padding:12px" onclick="enterGame()">🚀 ጨዋታ ጀምር (Play Now)</button>
 </div>
 
 <div class="top-bar" id="userBar" style="display:none">
   <span>👤 <span id="dUser"></span></span>
-  <span>💰 <span id="dBal">100</span> ብር</span>
+  <span>💰 100 ብር</span>
   <button style="background:#e74c3c;padding:5px 8px;margin:0" onclick="logout()">ውጣ</button>
 </div>
 
@@ -80,7 +78,7 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 
 <script>
 if(window.Telegram && window.Telegram.WebApp){window.Telegram.WebApp.expand();}
-let isReg=false, sel=new Array(), over=false, lastRound=-1, lastIdx=-1, soundOn=true, ctx=null, loopTimer=null, memUsers={};
+let sel=[], over=false, lastRound=-1, lastIdx=-1, soundOn=true, ctx=null, loopTimer=null;
 
 function setColor(c){document.documentElement.style.setProperty('--theme',c);}
 function unlockAudio(){
@@ -129,51 +127,28 @@ function speak(t){
   }catch(e){}
 }
 
-function getDB(){try{return JSON.parse(localStorage.getItem("bUsers")||"{}");}catch(e){return memUsers;}}
-function saveDB(db){memUsers=db;try{localStorage.setItem("bUsers",JSON.stringify(db));}catch(e){}}
-
-function toggleAuth(){
-  isReg=!isReg;
-  document.getElementById("authMsg").innerText="";
-  document.getElementById("authTitle").innerText=isReg?"📝 ይመዝገቡ (Register)":"🔐 ወደ ጨዋታው ይግቡ (Login)";
-  document.getElementById("authBtn").innerText=isReg?"ይመዝገቡ (Register)":"ይግቡ (Login)";
-  document.getElementById("swTxt").innerText=isReg?"አካውንት አለዎት?":"አዲስ ተጫዋች ነዎት?";
-  document.getElementById("swLnk").innerText=isReg?"ወደ Login ይመለሱ":"እዚህ ይመዝገቡ";
-}
-function handleAuth(){
+function enterGame(){
   unlockAudio();
-  let u=document.getElementById("uIn").value.trim(), p=document.getElementById("pIn").value.trim();
-  let msgBox=document.getElementById("authMsg");
-  if(!u||!p){msgBox.style.color="#e74c3c";msgBox.innerText="⚠️ እባክዎ ስም እና የይለፍ ቃል ያስገቡ!";return;}
-  let db=getDB();
-  if(isReg){
-    if(db[u]){msgBox.style.color="#e74c3c";msgBox.innerText="⚠️ ይህ ስም ተይዟል! ሌላ ስም ይምረጡ።";return;}
-    db[u]={p:p,b:100};saveDB(db);
-    toggleAuth();
-    msgBox.style.color="#27ae60";msgBox.innerText="✅ በትክክል ተመዝግበዋል! አሁን ይግቡ (Login)።";
-  }else{
-    if(!db[u]||db[u].p!==p){msgBox.style.color="#e74c3c";msgBox.innerText="⚠️ ስም ወይም የይለፍ ቃል ተሳስቷል! አዲስ ከሆኑ 'እዚህ ይመዝገቡ' ይጫኑ።";return;}
-    document.getElementById("dUser").innerText=u;
-    document.getElementById("dBal").innerText=db[u].b;
-    document.getElementById("authBox").style.display="none";
-    document.getElementById("userBar").style.display="flex";
-    initPicker();
-    startGlobalClock();
-  }
+  let u=document.getElementById("uIn").value.trim()||"ተጫዋች";
+  document.getElementById("dUser").innerText=u;
+  document.getElementById("authBox").style.display="none";
+  document.getElementById("userBar").style.display="flex";
+  initPicker();
+  startGlobalClock();
 }
 function logout(){if(loopTimer)clearInterval(loopTimer);location.reload();}
 
 function getCard(id){
   let s=id*9973+12345;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
-  const R=new Array(1,16,31,46,61);let cols=new Array();
-  for(let c=0;c<5;c++){let a=new Array();while(a.length<5){let n=Math.floor(r()*15)+R[c];if(!a.includes(n))a.push(n);}cols.push(a);}
+  const R=new Array(1,16,31,46,61);let cols=[];
+  for(let c=0;c<5;c++){let a=[];while(a.length<5){let n=Math.floor(r()*15)+R[c];if(!a.includes(n))a.push(n);}cols.push(a);}
   return cols;
 }
 function getRoundDeck(round){
   let s=round*7919+54321;
   function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}
-  let deck=new Array();for(let i=1;i<=75;i++)deck.push(i);
+  let deck=[];for(let i=1;i<=75;i++)deck.push(i);
   for(let i=74;i>0;i--){let j=Math.floor(r()*(i+1));let t=deck[i];deck[i]=deck[j];deck[j]=t;}
   return deck;
 }
@@ -191,4 +166,46 @@ function toggleSel(i){
   const b=document.getElementById("cb-"+i);if(!b)return;
   if(sel.includes(i)){sel=sel.filter(x=>x!==i);b.classList.remove("c-selected");}
   else{
+    if(sel.length>=8){document.getElementById("lobMsg").innerText="⚠️ ከ 8 ካርቴላዎች በላይ መምረጥ አይችሉም!";return;}
+    sel.push(i);b.classList.add("c-selected");
+  }
+  document.getElementById("selCount").innerText=sel.length+" / 8";
+}
+function quickSel(){
+  let n=parseInt(document.getElementById("qNum").value);
+  if(n>=1&&n<=808){if(!sel.includes(n))toggleSel(n);document.getElementById("cb-"+n).scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("qNum").value="";}
+  else{document.getElementById("lobMsg").innerText="⚠️ ከ 1 እስከ 808 ያለውን ቁጥር ያስገቡ!";}
+}
+
+function startGlobalClock(){
+  tickClock();
+  loopTimer=setInterval(tickClock,1000);
+}
+function tickClock(){
+  const nowSec=Math.floor(Date.now()/1000);
+  const CYCLE=240;
+  const round=Math.floor(nowSec/CYCLE);
+  const elapsed=nowSec%CYCLE;
+
+  if(round!==lastRound){
+    lastRound=round;lastIdx=-1;over=false;sel=[];
+    document.getElementById("selCount").innerText="0 / 8";
+    document.querySelectorAll(".c-btn").forEach(b=>b.classList.remove("c-selected"));
+    document.getElementById("boards").innerHTML="";
+  }
+
+  if(elapsed<38){
+    let rem=38-elapsed;
+    document.getElementById("lobbyBox").style.display="block";
+    document.getElementById("gameBox").style.display="none";
+    document.getElementById("lobbySec").innerText=rem;
+    if(rem<=5) playTone(650,0.08);
+  }else{
+    document.getElementById("lobbyBox").style.display="none";
+    document.getElementById("gameBox").style.display="block";
+    document.getElementById("roundId").innerText=(round%1000);
+    if(lastIdx===-1) buildGameBoards();
+    let idx=Math.min(74,Math.floor((elapsed-38)/2.6));
+    let deck=getRoundDeck(round);
+    while(lastIdx<idx && !over){
   
